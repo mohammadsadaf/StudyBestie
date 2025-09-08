@@ -4,7 +4,7 @@ import bodyParser from 'body-parser';
 import axios from 'axios';
 import path from 'path';
 import { fileURLToPath } from 'url';
-
+import OpenAI from 'openai'; 
 // Required for ES modules to get __dirname
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +29,7 @@ app.get('/about', (req, res) => {
   res.render('about');
 });
 
+
 app.post('/submit', async (req, res) => {
   const { text } = req.body;
 
@@ -38,27 +39,28 @@ Notes:
 ${text}`;
 
   try {
-    const OLLAMA_BASE = process.env.OLLAMA_BASE || 'http://localhost:11434';
-    const LLAMA_MODEL = process.env.LLAMA_MODEL || 'llama3.2';
+    // Initialize OpenAI client with your API key
+    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const ollamaResp = await axios.post(`${OLLAMA_BASE}/api/chat`, {
-      model: LLAMA_MODEL,
+    // Send request to OpenAI
+    const aiResponse = await client.chat.completions.create({
+      model: 'gpt-4o-mini', // lightweight, cheaper model
       messages: [
         { role: 'system', content: 'You are a helpful assistant.' },
         { role: 'user', content: prompt }
-      ],
-      stream: false
+      ]
     });
 
-    const raw = ollamaResp?.data?.message?.content ?? '';
+    const raw = aiResponse.choices?.[0]?.message?.content ?? '';
 
+    // Try to parse JSON output
     let cards = null;
     try {
       cards = JSON.parse(raw);
-    } catch (_) {
+    } catch {
       const match = raw.match(/\[[\s\S]*\]/);
       if (match) {
-        try { cards = JSON.parse(match[0]); } catch (_) {}
+        try { cards = JSON.parse(match[0]); } catch {}
       }
     }
 
@@ -69,7 +71,7 @@ ${text}`;
     });
 
   } catch (err) {
-    console.error('Llama/Ollama error:', err?.response?.data || err.message);
+    console.error('OpenAI error:', err?.response?.data || err.message);
     return res.status(500).render('flash', {
       input: text,
       output: 'Sorry, the AI request failed.',
@@ -77,6 +79,7 @@ ${text}`;
     });
   }
 });
+
 
 // Use Render-assigned port
 const PORT = process.env.PORT || 3000;

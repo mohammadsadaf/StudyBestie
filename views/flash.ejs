@@ -1,0 +1,50 @@
+<%- include("partials/header.ejs") %>
+
+<% if (cards) { %>
+  <script type="application/json" id="cards-data"><%- JSON.stringify(cards) %></script>
+
+  <!-- container that holds everything in the center -->
+  <div class="container-xl d-flex justify-content-center align-items-center" style="height: 650px;">
+
+    <!-- Previous button -->
+    <button id="prevBtn" class="btn carousel-control-prev-icon"></button>
+
+    <!-- Flashcard -->
+    <div class="flip-wrap">
+      <div id="card" class="flip-card" tabindex="0" aria-live="polite" aria-label="Flashcard">
+      <!-- Front Flip -->
+      <div class="flip-face flip-front">
+        <div>
+          <div class="muted-hint mb-2">Question</div>
+            <div id="q" class="fs-5 fw-semibold"></div>
+            <div class="mt-3 text-muted">Click to reveal answer</div>
+          </div>
+        </div>
+        <!-- Back Flip -->
+        <div class="flip-face flip-back">
+          <div>
+          <div class="muted-hint mb-2">Answer</div>
+            <div id="a" class="fs-5"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Keep track of cards flipped -->
+      <div class="d-flex align-items-center justify-content-center">
+        <div id="progress" class=" text-muted" style="margin: 20px;"></div>
+      </div>
+      <div class="ms-auto"></div>
+    </div>
+
+    <!-- Next button -->
+    <button id="nextBtn" class="btn carousel-control-next-icon"></button>
+  </div>
+
+  <!-- External script -->
+  <script src="/flash.js"></script>
+
+<% } else { %>
+  <pre><%= output %></pre>
+<% } %>
+
+
+<%- include("partials/footer.ejs") %>
